@@ -90,10 +90,14 @@
   --topbar-height: 37px;
 
   /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-theme-switch: 135ms cubic-bezier(0.16, 1, 0.3, 1);
   --motion-state-change: 100ms ease-out;
   --motion-surface-enter: 200ms cubic-bezier(0.2, 0, 0, 1);
   --motion-surface-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+  --motion-sidebar: 260ms var(--ease-editorial);
+  --motion-accordion: 220ms var(--ease-editorial);
+  --motion-icon-morph: 240ms var(--ease-editorial);
 
   /* Default semantic mapping (Paper / Light) */
   color-scheme: light;
@@ -137,5 +141,8 @@
     --motion-state-change: 0ms linear;
     --motion-surface-enter: 0ms linear;
     --motion-surface-exit: 0ms linear;
+    --motion-sidebar: 0ms linear;
+    --motion-accordion: 0ms linear;
+    --motion-icon-morph: 0ms linear;
   }
 }

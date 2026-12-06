@@ -1,17 +1,22 @@
 import {
+  AddressBook,
   Bird,
   BookOpen,
   Campfire,
   Devices,
   FilmStrip,
+  FolderSimple,
+  GameController,
   Globe,
   GridFour,
   House,
   Image,
+  Palette,
   PersonSimpleSki,
   PuzzlePiece,
   ShootingStar,
   Star,
+  Toolbox,
   TreeEvergreen,
 } from '@phosphor-icons/react'
 import type { IconKey } from '../data/studioData'
@@ -25,6 +30,16 @@ export function StudioIcon({ name, size = 14 }: StudioIconProps) {
   switch (name) {
     case 'house':
       return <House size={size} weight="regular" aria-hidden="true" />
+    case 'toolbox':
+      return <Toolbox size={size} weight="regular" aria-hidden="true" />
+    case 'folder':
+      return <FolderSimple size={size} weight="regular" aria-hidden="true" />
+    case 'palette':
+      return <Palette size={size} weight="regular" aria-hidden="true" />
+    case 'gamepad':
+      return <GameController size={size} weight="regular" aria-hidden="true" />
+    case 'address-book':
+      return <AddressBook size={size} weight="regular" aria-hidden="true" />
     case 'image':
       return <Image size={size} weight="regular" aria-hidden="true" />
     case 'puzzle':
