@@ -1,5 +1,10 @@
 export type IconKey =
   | 'house'
+  | 'toolbox'
+  | 'folder'
+  | 'palette'
+  | 'gamepad'
+  | 'address-book'
   | 'image'
   | 'puzzle'
   | 'campfire'
@@ -23,6 +28,7 @@ export interface NavItem {
 export interface NavGroup {
   id: string
   label: string
+  icon: IconKey
   defaultExpanded: boolean
   items: NavItem[]
 }
@@ -63,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'apps-and-tools',
     label: 'Apps & Tools',
+    icon: 'toolbox',
     defaultExpanded: true,
     items: [
       { id: 'editage', label: 'Editage', icon: 'image' },
@@ -74,6 +81,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'projects',
     label: 'Projects',
+    icon: 'folder',
     defaultExpanded: true,
     items: [
       { id: 'showreels', label: 'Showreels', icon: 'film' },
@@ -86,6 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'art',
     label: 'Art',
+    icon: 'palette',
     defaultExpanded: true,
     items: [
       { id: 'kacho', label: 'KACHŌ', icon: 'bird' },
@@ -95,6 +104,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'games',
     label: 'Games',
+    icon: 'gamepad',
     defaultExpanded: true,
     items: [
       { id: 'srk-ski', label: 'SRK-SKI', icon: 'ski' },
@@ -104,6 +114,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'about-contact',
     label: 'About & Contact',
+    icon: 'address-book',
     defaultExpanded: false,
     items: [
       { id: 'studio-notes', label: 'Studio Notes', icon: 'book' },
