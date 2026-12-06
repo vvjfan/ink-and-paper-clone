@@ -41,6 +41,29 @@ a {
   text-decoration: none;
 }
 
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+  text-shadow: none;
+}
+
+input::selection,
+textarea::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+input,
+textarea {
+  caret-color: var(--caret-color);
+}
+
+.btn-primary::selection,
+.btn-primary *::selection {
+  background-color: var(--on-primary);
+  color: var(--primary);
+}
+
 /* Radial Ink/Paper View Transition */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -236,6 +259,7 @@ html.is-theme-vt .theme-toggle__icon {
   margin-bottom: 10px;
   margin-left: -4px;
   flex-shrink: 0;
+  user-select: none;
 }
 
 .mini-toolbar__btn {
@@ -391,6 +415,7 @@ html.is-theme-vt .theme-toggle__icon {
   font-size: var(--text-label-md-size);
   font-weight: 400;
   text-align: left;
+  user-select: none;
   transition:
     color var(--motion-theme-switch),
     background-color var(--motion-state-change);
@@ -545,6 +570,7 @@ html.is-theme-vt .theme-toggle__icon {
   border-radius: var(--radius-full);
   background-color: transparent;
   color: var(--on-surface);
+  user-select: none;
   transition:
     background-color var(--motion-state-change),
     color var(--motion-theme-switch),
@@ -1209,6 +1235,7 @@ html.is-theme-vt .theme-toggle__icon {
   color: var(--on-surface-variant);
   white-space: nowrap;
   flex-shrink: 0;
+  user-select: none;
   transition: color var(--motion-theme-switch);
 }
 
