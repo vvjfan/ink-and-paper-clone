@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import {
   ArrowRight,
   ArrowsInLineVertical,
@@ -10,6 +10,7 @@ import {
   Moon,
   SidebarSimple,
   Sun,
+  X,
   XLogo,
 } from '@phosphor-icons/react'
 import { NAV_GROUPS, TOP_NAV_ITEM } from '../data/studioData'
@@ -21,20 +22,26 @@ export type ThemeMode = 'light' | 'dark'
 interface LeftSidebarProps {
   theme: ThemeMode
   isCollapsed: boolean
+  isCompactViewport?: boolean
+  isMobileOpen?: boolean
   onToggleTheme: (event: MouseEvent<HTMLButtonElement>) => void
   activePageId: string
   onSelectPage: (id: string) => void
   onCollapseSidebar: () => void
+  onCloseMobileNav?: () => void
   onOpenInquiries: () => void
 }
 
 export function LeftSidebar({
   theme,
   isCollapsed,
+  isCompactViewport = false,
+  isMobileOpen = false,
   onToggleTheme,
   activePageId,
   onSelectPage,
   onCollapseSidebar,
+  onCloseMobileNav,
   onOpenInquiries,
 }: LeftSidebarProps) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
@@ -45,6 +52,13 @@ export function LeftSidebar({
   )
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (isCompactViewport && isMobileOpen) {
+      closeBtnRef.current?.focus()
+    }
+  }, [isCompactViewport, isMobileOpen])
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const anyGroupExpanded = NAV_GROUPS.some((group) =>
@@ -79,9 +93,12 @@ export function LeftSidebar({
 
   return (
     <aside
+      id="studio-sidebar"
       className="left-rail"
       aria-label="Studio navigation"
-      aria-hidden={isCollapsed}
+      aria-hidden={isCompactViewport ? !isMobileOpen : isCollapsed}
+      role={isCompactViewport && isMobileOpen ? 'dialog' : undefined}
+      aria-modal={isCompactViewport && isMobileOpen ? true : undefined}
     >
       <div className="left-rail__inner">
         <div className="left-rail__header">
@@ -97,14 +114,26 @@ export function LeftSidebar({
             <ButterflyMark width={18} height={19} />
           </a>
 
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="Collapse sidebar"
-            onClick={onCollapseSidebar}
-          >
-            <SidebarSimple size={15} weight="regular" aria-hidden="true" />
-          </button>
+          {isCompactViewport ? (
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="icon-btn left-rail__close-btn"
+              aria-label="Close navigation"
+              onClick={onCloseMobileNav}
+            >
+              <X size={16} weight="regular" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Collapse sidebar"
+              onClick={onCollapseSidebar}
+            >
+              <SidebarSimple size={15} weight="regular" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <p className="left-rail__bio">
