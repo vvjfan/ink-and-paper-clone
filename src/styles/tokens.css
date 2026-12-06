@@ -1,0 +1,141 @@
+/* Design Tokens mapped 1:1 from DESIGN.md (Ink and Paper) */
+
+:root {
+  /* Light ("Paper") Palette */
+  --color-light-surface: #ede9e3;
+  --color-light-surface-container: #e2ded8;
+  --color-light-on-surface: #2a2c27;
+  --color-light-on-surface-variant: #7b7975;
+  --color-light-on-surface-variant-aa: #6b6965;
+  --color-light-outline: #cac6c0;
+  --color-light-outline-variant: #dad6d0;
+  --color-light-outline-track: #bfbdb9;
+  --color-light-watermark: #cecac4;
+  --color-light-primary: #2a393c;
+  --color-light-on-primary: #ede9e3;
+  --color-light-artwork-ink: #242520;
+
+  /* Dark ("Ink") Palette */
+  --color-dark-surface: #1e2729;
+  --color-dark-surface-container: #263132;
+  --color-dark-on-surface: #e7eeee;
+  --color-dark-on-surface-variant: #90999b;
+  --color-dark-outline: #3a4345;
+  --color-dark-outline-variant: #3c4547;
+  --color-dark-outline-track: #3e4749;
+  --color-dark-watermark: #565f61;
+  --color-dark-primary: #e6e2dc;
+  --color-dark-on-primary: #1e2729;
+  --color-dark-artwork-paper: #ede9e3;
+
+  /* Typography */
+  --font-sans:
+    'Helvetica Neue', 'Neue Haas Grotesk', 'Inter', -apple-system,
+    BlinkMacSystemFont, sans-serif;
+
+  --text-headline-lg-size: 32px;
+  --text-headline-lg-weight: 400;
+  --text-headline-lg-line: 1.2;
+  --text-headline-lg-track: -0.02em;
+
+  --text-title-sm-size: 15px;
+  --text-title-sm-weight: 500;
+  --text-title-sm-line: 1.35;
+  --text-title-sm-track: -0.01em;
+
+  --text-body-md-size: 14px;
+  --text-body-md-weight: 400;
+  --text-body-md-line: 1.57;
+
+  --text-body-sm-size: 13px;
+  --text-body-sm-weight: 400;
+  --text-body-sm-line: 1.4;
+
+  --text-label-lg-size: 13px;
+  --text-label-lg-weight: 500;
+  --text-label-lg-line: 1.35;
+
+  --text-label-md-size: 13px;
+  --text-label-md-weight: 400;
+  --text-label-md-line: 1.4;
+
+  --text-label-sm-size: 12px;
+  --text-label-sm-weight: 400;
+  --text-label-sm-line: 1.4;
+  --text-label-sm-track: 0.01em;
+
+  --text-label-mono-size: 12px;
+  --text-label-mono-weight: 500;
+  --text-label-mono-line: 1.4;
+
+  /* Shapes / Radii */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --spacing-base: 4px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-gutter: 28px;
+  --sidebar-width: 266px;
+  --right-rail-width: 267px;
+  --topbar-height: 37px;
+
+  /* Motion */
+  --motion-theme-switch: 135ms cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-state-change: 100ms ease-out;
+  --motion-surface-enter: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-surface-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+
+  /* Default semantic mapping (Paper / Light) */
+  color-scheme: light;
+  --surface: var(--color-light-surface);
+  --surface-container: var(--color-light-surface-container);
+  --on-surface: var(--color-light-on-surface);
+  --on-surface-variant: var(--color-light-on-surface-variant);
+  --outline: var(--color-light-outline);
+  --outline-variant: var(--color-light-outline-variant);
+  --outline-track: var(--color-light-outline-track);
+  --watermark: var(--color-light-watermark);
+  --primary: var(--color-light-primary);
+  --on-primary: var(--color-light-on-primary);
+  --artwork-paper: var(--color-light-surface);
+  --artwork-ink: var(--color-light-artwork-ink);
+  --preview-sheet: #f4f1ec;
+  --preview-sheet-alt: #f0ece6;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: var(--color-dark-surface);
+  --surface-container: var(--color-dark-surface-container);
+  --on-surface: var(--color-dark-on-surface);
+  --on-surface-variant: var(--color-dark-on-surface-variant);
+  --outline: var(--color-dark-outline);
+  --outline-variant: var(--color-dark-outline-variant);
+  --outline-track: var(--color-dark-outline-track);
+  --watermark: var(--color-dark-watermark);
+  --primary: var(--color-dark-primary);
+  --on-primary: var(--color-dark-on-primary);
+  --artwork-paper: var(--color-dark-artwork-paper);
+  --artwork-ink: var(--color-light-artwork-ink);
+  --preview-sheet: #efebe5;
+  --preview-sheet-alt: #f7f4ef;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-theme-switch: 0ms linear;
+    --motion-state-change: 0ms linear;
+    --motion-surface-enter: 0ms linear;
+    --motion-surface-exit: 0ms linear;
+  }
+}
