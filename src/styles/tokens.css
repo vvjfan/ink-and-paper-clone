@@ -111,6 +111,9 @@
   --watermark: var(--color-light-watermark);
   --primary: var(--color-light-primary);
   --on-primary: var(--color-light-on-primary);
+  --selection-bg: var(--primary);
+  --selection-text: var(--on-primary);
+  --caret-color: var(--on-surface);
   --artwork-paper: var(--color-light-surface);
   --artwork-ink: var(--color-light-artwork-ink);
   --preview-sheet: #f4f1ec;
@@ -129,6 +132,9 @@
   --watermark: var(--color-dark-watermark);
   --primary: var(--color-dark-primary);
   --on-primary: var(--color-dark-on-primary);
+  --selection-bg: var(--primary);
+  --selection-text: var(--on-primary);
+  --caret-color: var(--on-surface);
   --artwork-paper: var(--color-dark-artwork-paper);
   --artwork-ink: var(--color-light-artwork-ink);
   --preview-sheet: #efebe5;
