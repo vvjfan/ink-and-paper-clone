@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import { NAV_GROUPS } from './data/studioData.ts'
 
@@ -151,5 +151,160 @@ describe('Ink & Paper Porch Clone', () => {
     expect(
       screen.getByRole('button', { name: /switch to dark ink mode/i }),
     ).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  describe('Mobile / Compact Viewport', () => {
+    const originalMatchMedia = window.matchMedia
+    const originalScrollTo = window.scrollTo
+
+    beforeEach(() => {
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: vi.fn().mockImplementation((query: string) => ({
+          matches: query === '(max-width: 1024px)',
+          media: query,
+          onchange: null,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        })),
+      })
+      window.scrollTo = vi.fn()
+    })
+
+    afterEach(() => {
+      Object.defineProperty(window, 'matchMedia', {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      })
+      window.scrollTo = originalScrollTo
+      document.body.style.overflow = ''
+      document.head.querySelector('meta[name="theme-color"]')?.remove()
+    })
+
+    it('renders sticky MobileTopBar and opens drawer with body scroll lock', () => {
+      const { container } = render(<App />)
+
+      const navToggle =
+        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')
+      const askBtn = container.querySelector<HTMLButtonElement>(
+        '#mobile-assistant-btn',
+      )
+      const mobileThemeToggle = container.querySelector<HTMLButtonElement>(
+        '#mobile-theme-toggle',
+      )
+
+      expect(navToggle).not.toBeNull()
+      expect(askBtn).not.toBeNull()
+      expect(mobileThemeToggle).not.toBeNull()
+      expect(navToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(container.querySelector('.mobile-topbar__page')).toHaveTextContent(
+        'Porch',
+      )
+
+      const workbench = container.querySelector('.workbench')
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+
+      fireEvent.click(navToggle!)
+      expect(workbench).toHaveClass('workbench--mobile-nav-open')
+      expect(navToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(document.body.style.overflow).toBe('hidden')
+    })
+
+    it('closes drawer and navigates when selecting a nav item or pressing Escape', () => {
+      const { container } = render(<App />)
+
+      const navToggle =
+        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')!
+      const workbench = container.querySelector('.workbench')!
+
+      fireEvent.click(navToggle)
+      expect(workbench).toHaveClass('workbench--mobile-nav-open')
+      expect(document.body.style.overflow).toBe('hidden')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Juko' }))
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+      expect(document.body.style.overflow).toBe('')
+      expect(
+        screen.getByRole('heading', { name: /juko — studio craft\./i }),
+      ).toBeInTheDocument()
+      expect(container.querySelector('.mobile-topbar__page')).toHaveTextContent(
+        'Juko',
+      )
+
+      fireEvent.click(navToggle)
+      expect(workbench).toHaveClass('workbench--mobile-nav-open')
+
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+      expect(document.body.style.overflow).toBe('')
+    })
+
+    it('pre-fills and focuses the assistant composer on CTA or Work inquiries and submits via Send button', async () => {
+      const { container } = render(<App />)
+
+      const navToggle =
+        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')!
+      const workbench = container.querySelector('.workbench')!
+      const composerInput =
+        container.querySelector<HTMLInputElement>('.composer-input')!
+      const sendBtn = screen.getByRole('button', { name: 'Send message' })
+
+      expect(sendBtn).toBeDisabled()
+
+      fireEvent.click(navToggle)
+      expect(workbench).toHaveClass('workbench--mobile-nav-open')
+
+      fireEvent.click(screen.getByRole('button', { name: /work inquiries/i }))
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+      expect(composerInput.value).toBe(
+        'I would like to schedule a work inquiry call.',
+      )
+      expect(sendBtn).toBeEnabled()
+
+      await waitFor(() => {
+        expect(composerInput).toHaveFocus()
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: /open porch/i }))
+      expect(composerInput.value).toBe('Open Porch workspace')
+      expect(sendBtn).toBeEnabled()
+
+      fireEvent.click(sendBtn)
+      expect(composerInput.value).toBe('')
+      expect(sendBtn).toBeDisabled()
+      expect(container.querySelector('.assistant-thread')).toHaveTextContent(
+        'Open Porch workspace',
+      )
+    })
+
+    it('toggles theme from #mobile-theme-toggle and syncs meta theme-color', () => {
+      const meta = document.createElement('meta')
+      meta.setAttribute('name', 'theme-color')
+      meta.setAttribute('content', '#ede9e3')
+      document.head.appendChild(meta)
+
+      const { container } = render(<App />)
+      const mobileThemeToggle = container.querySelector<HTMLButtonElement>(
+        '#mobile-theme-toggle',
+      )!
+
+      expect(document.documentElement.dataset.theme).toBe('light')
+      expect(meta.getAttribute('content')).toBe('#ede9e3')
+
+      fireEvent.click(mobileThemeToggle)
+      expect(document.documentElement.dataset.theme).toBe('dark')
+      expect(mobileThemeToggle).toHaveAttribute('aria-pressed', 'true')
+      expect(meta.getAttribute('content')).toBe('#1e2729')
+
+      fireEvent.click(mobileThemeToggle)
+      expect(document.documentElement.dataset.theme).toBe('light')
+      expect(mobileThemeToggle).toHaveAttribute('aria-pressed', 'false')
+      expect(meta.getAttribute('content')).toBe('#ede9e3')
+    })
   })
 })

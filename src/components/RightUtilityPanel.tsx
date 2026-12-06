@@ -1,11 +1,12 @@
-import { useState, type KeyboardEvent } from 'react'
-import { Plus } from '@phosphor-icons/react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { ArrowUp, Plus } from '@phosphor-icons/react'
 import type { ChangelogEntry } from '../data/studioData'
 import { ButterflyMark } from './ButterflyMark'
 
 interface RightUtilityPanelProps {
   entries: ChangelogEntry[]
   externalPrompt?: string | null
+  focusRequestId?: number
   onConsumeExternalPrompt?: () => void
 }
 
@@ -21,15 +22,40 @@ const SUGGESTION_TEXT =
 export function RightUtilityPanel({
   entries,
   externalPrompt,
+  focusRequestId,
   onConsumeExternalPrompt,
 }: RightUtilityPanelProps) {
   const [inputValue, setInputValue] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const assistantSectionRef = useRef<HTMLElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const effectiveInput =
     externalPrompt !== undefined && externalPrompt !== null
       ? externalPrompt
       : inputValue
+
+  useEffect(() => {
+    if (!focusRequestId || focusRequestId <= 0) return
+
+    const frameId = requestAnimationFrame(() => {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      if (typeof assistantSectionRef.current?.scrollIntoView === 'function') {
+        assistantSectionRef.current.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'end',
+        })
+      }
+
+      inputRef.current?.focus({ preventScroll: true })
+    })
+
+    return () => cancelAnimationFrame(frameId)
+  }, [focusRequestId])
 
   const submitPrompt = (rawText: string) => {
     const trimmed = rawText.trim()
@@ -94,7 +120,12 @@ export function RightUtilityPanel({
         </ol>
       </section>
 
-      <section className="assistant-section" aria-label="Studio assistant">
+      <section
+        id="studio-assistant"
+        ref={assistantSectionRef}
+        className="assistant-section"
+        aria-label="Studio assistant"
+      >
         <div className="assistant-stage">
           {messages.length === 0 ? (
             <ButterflyMark
@@ -136,6 +167,7 @@ export function RightUtilityPanel({
 
           <div className="composer-input-wrap">
             <input
+              ref={inputRef}
               type="text"
               className="composer-input"
               placeholder="Ask"
@@ -151,6 +183,16 @@ export function RightUtilityPanel({
             />
             <kbd className="composer-shortcut">Cmd+Enter</kbd>
           </div>
+
+          <button
+            type="button"
+            className="composer-send-btn"
+            aria-label="Send message"
+            disabled={!effectiveInput.trim()}
+            onClick={() => submitPrompt(effectiveInput)}
+          >
+            <ArrowUp size={16} weight="regular" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="assistant-footer">

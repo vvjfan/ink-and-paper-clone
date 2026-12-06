@@ -1,10 +1,12 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { SidebarSimple } from '@phosphor-icons/react'
 import { CenterEditorial } from './components/CenterEditorial'
 import { LeftSidebar, type ThemeMode } from './components/LeftSidebar'
+import { MobileTopBar } from './components/MobileTopBar'
 import { RightUtilityPanel } from './components/RightUtilityPanel'
 import { CHANGELOG_ENTRIES, getPageById } from './data/studioData'
+import { useMediaQuery } from './hooks/useMediaQuery'
 
 interface ViewTransitionLike {
   ready: Promise<void>
@@ -25,15 +27,87 @@ function getInitialTheme(): ThemeMode {
   return 'light'
 }
 
+function syncThemeColorMeta(theme: ThemeMode) {
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute(
+      'content',
+      theme === 'dark' ? '#1e2729' : '#ede9e3',
+    )
+  }
+}
+
 export function App() {
+  const isCompactViewport = useMediaQuery('(max-width: 1024px)')
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
   const [activePageId, setActivePageId] = useState<string>('porch')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [assistantPrompt, setAssistantPrompt] = useState<string | null>(null)
+  const [assistantFocusTick, setAssistantFocusTick] = useState(0)
+
+  const mobileNavToggleRef = useRef<HTMLButtonElement>(null)
+  const wasMobileNavOpenRef = useRef(false)
+  const isMobileNavOpen = isCompactViewport && mobileNavOpen
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    syncThemeColorMeta(theme)
   }, [theme])
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return
+    }
+
+    const mediaQueryList = window.matchMedia('(max-width: 1024px)')
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) {
+        setMobileNavOpen(false)
+      }
+    }
+
+    if (typeof mediaQueryList.addEventListener === 'function') {
+      mediaQueryList.addEventListener('change', handleMediaChange)
+      return () =>
+        mediaQueryList.removeEventListener('change', handleMediaChange)
+    }
+
+    mediaQueryList.addListener(handleMediaChange)
+    return () => mediaQueryList.removeListener(handleMediaChange)
+  }, [])
+
+  useEffect(() => {
+    if (!isMobileNavOpen) {
+      return
+    }
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isMobileNavOpen])
+
+  useEffect(() => {
+    if (wasMobileNavOpenRef.current && !isMobileNavOpen && isCompactViewport) {
+      mobileNavToggleRef.current?.focus()
+    }
+    wasMobileNavOpenRef.current = isMobileNavOpen
+  }, [isMobileNavOpen, isCompactViewport])
 
   const activePage = getPageById(activePageId)
 
@@ -64,6 +138,7 @@ export function App() {
 
       const vt = doc.startViewTransition(() => {
         root.dataset.theme = next
+        syncThemeColorMeta(next)
         flushSync(() => setTheme(next))
       })
 
@@ -96,20 +171,76 @@ export function App() {
     setTheme(next)
   }
 
+  const openAssistantWithPrompt = (prompt?: string) => {
+    if (prompt !== undefined) {
+      setAssistantPrompt(prompt)
+    }
+    if (isCompactViewport) {
+      setMobileNavOpen(false)
+      setAssistantFocusTick((n) => n + 1)
+    }
+  }
+
+  const handleSelectPage = (id: string) => {
+    setActivePageId(id)
+    if (isCompactViewport) {
+      setMobileNavOpen(false)
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (typeof window.scrollTo === 'function') {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        })
+      }
+    }
+  }
+
   return (
     <div
       className={`workbench${
-        sidebarCollapsed ? ' workbench--sidebar-collapsed' : ''
-      }`}
+        !isCompactViewport && sidebarCollapsed
+          ? ' workbench--sidebar-collapsed'
+          : ''
+      }${isMobileNavOpen ? ' workbench--mobile-nav-open' : ''}`}
     >
+      {isCompactViewport && (
+        <MobileTopBar
+          theme={theme}
+          activePageTitle={activePage.breadcrumb}
+          isNavOpen={isMobileNavOpen}
+          navButtonRef={mobileNavToggleRef}
+          onToggleNav={() => setMobileNavOpen((prev) => !prev)}
+          onJumpToAssistant={() => openAssistantWithPrompt()}
+          onToggleTheme={toggleTheme}
+        />
+      )}
+
+      {isCompactViewport && (
+        <button
+          type="button"
+          className={`mobile-nav-backdrop${
+            isMobileNavOpen ? ' mobile-nav-backdrop--open' : ''
+          }`}
+          aria-label="Close navigation"
+          aria-hidden={!isMobileNavOpen}
+          tabIndex={-1}
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
       <button
         type="button"
         className={`sidebar-reopen-btn${
-          sidebarCollapsed ? ' sidebar-reopen-btn--visible' : ''
+          !isCompactViewport && sidebarCollapsed
+            ? ' sidebar-reopen-btn--visible'
+            : ''
         }`}
         aria-label="Expand sidebar"
-        aria-hidden={!sidebarCollapsed}
-        tabIndex={sidebarCollapsed ? 0 : -1}
+        aria-hidden={isCompactViewport || !sidebarCollapsed}
+        tabIndex={!isCompactViewport && sidebarCollapsed ? 0 : -1}
         onClick={() => setSidebarCollapsed(false)}
       >
         <SidebarSimple size={15} weight="regular" aria-hidden="true" />
@@ -118,28 +249,36 @@ export function App() {
       <LeftSidebar
         theme={theme}
         isCollapsed={sidebarCollapsed}
+        isCompactViewport={isCompactViewport}
+        isMobileOpen={isMobileNavOpen}
         onToggleTheme={toggleTheme}
         activePageId={activePageId}
-        onSelectPage={setActivePageId}
+        onSelectPage={handleSelectPage}
         onCollapseSidebar={() => setSidebarCollapsed(true)}
+        onCloseMobileNav={() => setMobileNavOpen(false)}
         onOpenInquiries={() =>
-          setAssistantPrompt('I would like to schedule a work inquiry call.')
+          openAssistantWithPrompt(
+            'I would like to schedule a work inquiry call.',
+          )
         }
       />
 
       <CenterEditorial
         page={activePage}
         onPrimaryAction={() =>
-          setAssistantPrompt(`Open ${activePage.breadcrumb} workspace`)
+          openAssistantWithPrompt(`Open ${activePage.breadcrumb} workspace`)
         }
         onSecondaryAction={() =>
-          setAssistantPrompt(`View ${activePage.breadcrumb} repository info`)
+          openAssistantWithPrompt(
+            `View ${activePage.breadcrumb} repository info`,
+          )
         }
       />
 
       <RightUtilityPanel
         entries={CHANGELOG_ENTRIES}
         externalPrompt={assistantPrompt}
+        focusRequestId={assistantFocusTick}
         onConsumeExternalPrompt={() => setAssistantPrompt(null)}
       />
     </div>
