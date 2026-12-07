@@ -1,5 +1,5 @@
 import type { MouseEvent, RefObject } from 'react'
-import { Moon, SidebarSimple, Sun, X } from '@phosphor-icons/react'
+import { List, Moon, Sun, X } from '@phosphor-icons/react'
 import { ButterflyMark } from './ButterflyMark'
 import type { ThemeMode } from './LeftSidebar'
 
@@ -57,7 +57,7 @@ export function MobileTopBar({
           onClick={onToggleNav}
         >
           <span className="mobile-nav-toggle__icons" aria-hidden="true">
-            <SidebarSimple
+            <List
               size={18}
               weight="regular"
               className={`mobile-nav-toggle__icon mobile-nav-toggle__icon--menu${
