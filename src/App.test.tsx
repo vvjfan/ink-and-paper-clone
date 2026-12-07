@@ -186,36 +186,76 @@ describe('Ink & Paper Porch Clone', () => {
       document.head.querySelector('meta[name="theme-color"]')?.remove()
     })
 
-    it('renders sticky MobileTopBar and opens drawer with body scroll lock', () => {
+    it('renders sticky MobileTopBar, toggles full-width menu with morphing icon, omits duplicate chrome, and sets stagger indices', () => {
       const { container } = render(<App />)
 
       const navToggle =
-        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')
+        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')!
       const askBtn = container.querySelector<HTMLButtonElement>(
         '#mobile-assistant-btn',
       )
       const mobileThemeToggle = container.querySelector<HTMLButtonElement>(
         '#mobile-theme-toggle',
       )
+      const sidebar = container.querySelector<HTMLElement>('#studio-sidebar')!
+      const menuIcon = navToggle.querySelector('.mobile-nav-toggle__icon--menu')
+      const closeIcon = navToggle.querySelector(
+        '.mobile-nav-toggle__icon--close',
+      )
 
       expect(navToggle).not.toBeNull()
       expect(askBtn).not.toBeNull()
+      expect(askBtn).toHaveClass('mobile-topbar__ask-btn')
       expect(mobileThemeToggle).not.toBeNull()
+      expect(navToggle).toHaveAttribute('aria-label', 'Open navigation')
       expect(navToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(menuIcon).toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(closeIcon).not.toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(sidebar).toHaveAttribute('aria-hidden', 'true')
+      expect(container.querySelector('.left-rail__header')).toBeNull()
+      expect(container.querySelector('#theme-toggle')).toBeNull()
       expect(container.querySelector('.mobile-topbar__page')).toHaveTextContent(
         'Porch',
       )
 
+      const navGroups = container.querySelectorAll<HTMLElement>('.nav-group')
+      expect(navGroups.length).toBe(NAV_GROUPS.length)
+      expect(navGroups[0].style.getPropertyValue('--nav-group-index')).toBe('0')
+      expect(navGroups[1].style.getPropertyValue('--nav-group-index')).toBe('1')
+
+      const firstGroupBranches =
+        navGroups[0].querySelectorAll<HTMLElement>('.nav-branch')
+      expect(firstGroupBranches.length).toBeGreaterThan(1)
+      expect(
+        firstGroupBranches[0].style.getPropertyValue('--nav-branch-index'),
+      ).toBe('0')
+      expect(
+        firstGroupBranches[1].style.getPropertyValue('--nav-branch-index'),
+      ).toBe('1')
+
       const workbench = container.querySelector('.workbench')
       expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
 
-      fireEvent.click(navToggle!)
+      fireEvent.click(navToggle)
       expect(workbench).toHaveClass('workbench--mobile-nav-open')
+      expect(navToggle).toHaveAttribute('aria-label', 'Close navigation')
       expect(navToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(menuIcon).not.toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(closeIcon).toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(sidebar).toHaveAttribute('aria-hidden', 'false')
       expect(document.body.style.overflow).toBe('hidden')
+
+      fireEvent.click(navToggle)
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+      expect(navToggle).toHaveAttribute('aria-label', 'Open navigation')
+      expect(navToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(menuIcon).toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(closeIcon).not.toHaveClass('mobile-nav-toggle__icon--visible')
+      expect(sidebar).toHaveAttribute('aria-hidden', 'true')
+      expect(document.body.style.overflow).toBe('')
     })
 
-    it('closes drawer and navigates when selecting a nav item or pressing Escape', () => {
+    it('closes menu and navigates when selecting a nav item or pressing Escape', () => {
       const { container } = render(<App />)
 
       const navToggle =
@@ -242,6 +282,29 @@ describe('Ink & Paper Porch Clone', () => {
       fireEvent.keyDown(document, { key: 'Escape' })
       expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
       expect(document.body.style.overflow).toBe('')
+    })
+
+    it('jumps to assistant composer and closes open menu when clicking #mobile-assistant-btn', async () => {
+      const { container } = render(<App />)
+
+      const navToggle =
+        container.querySelector<HTMLButtonElement>('#mobile-nav-toggle')!
+      const askBtn = container.querySelector<HTMLButtonElement>(
+        '#mobile-assistant-btn',
+      )!
+      const workbench = container.querySelector('.workbench')!
+      const composerInput =
+        container.querySelector<HTMLInputElement>('.composer-input')!
+
+      fireEvent.click(navToggle)
+      expect(workbench).toHaveClass('workbench--mobile-nav-open')
+
+      fireEvent.click(askBtn)
+      expect(workbench).not.toHaveClass('workbench--mobile-nav-open')
+
+      await waitFor(() => {
+        expect(composerInput).toHaveFocus()
+      })
     })
 
     it('pre-fills and focuses the assistant composer on CTA or Work inquiries and submits via Send button', async () => {

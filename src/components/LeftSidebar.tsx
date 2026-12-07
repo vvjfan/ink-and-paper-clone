@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useState, type CSSProperties, type MouseEvent } from 'react'
 import {
   ArrowRight,
   ArrowsInLineVertical,
@@ -10,7 +10,6 @@ import {
   Moon,
   SidebarSimple,
   Sun,
-  X,
   XLogo,
 } from '@phosphor-icons/react'
 import { NAV_GROUPS, TOP_NAV_ITEM } from '../data/studioData'
@@ -28,7 +27,6 @@ interface LeftSidebarProps {
   activePageId: string
   onSelectPage: (id: string) => void
   onCollapseSidebar: () => void
-  onCloseMobileNav?: () => void
   onOpenInquiries: () => void
 }
 
@@ -41,7 +39,6 @@ export function LeftSidebar({
   activePageId,
   onSelectPage,
   onCollapseSidebar,
-  onCloseMobileNav,
   onOpenInquiries,
 }: LeftSidebarProps) {
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
@@ -52,17 +49,21 @@ export function LeftSidebar({
   )
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const closeBtnRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (isCompactViewport && isMobileOpen) {
-      closeBtnRef.current?.focus()
-    }
-  }, [isCompactViewport, isMobileOpen])
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
   const anyGroupExpanded = NAV_GROUPS.some((group) =>
     Boolean(expandedGroups[group.id]),
+  )
+
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    group,
+    matchingItems: normalizedQuery
+      ? group.items.filter((item) =>
+          item.label.toLowerCase().includes(normalizedQuery),
+        )
+      : group.items,
+  })).filter(
+    ({ matchingItems }) => !normalizedQuery || matchingItems.length > 0,
   )
 
   const toggleGroup = (groupId: string) => {
@@ -97,34 +98,22 @@ export function LeftSidebar({
       className="left-rail"
       aria-label="Studio navigation"
       aria-hidden={isCompactViewport ? !isMobileOpen : isCollapsed}
-      role={isCompactViewport && isMobileOpen ? 'dialog' : undefined}
-      aria-modal={isCompactViewport && isMobileOpen ? true : undefined}
     >
       <div className="left-rail__inner">
-        <div className="left-rail__header">
-          <a
-            href="#top"
-            className="left-rail__brand"
-            aria-label="SANROK Studio home"
-            onClick={(e) => {
-              e.preventDefault()
-              onSelectPage('home')
-            }}
-          >
-            <ButterflyMark width={18} height={19} />
-          </a>
-
-          {isCompactViewport ? (
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="icon-btn left-rail__close-btn"
-              aria-label="Close navigation"
-              onClick={onCloseMobileNav}
+        {!isCompactViewport && (
+          <div className="left-rail__header">
+            <a
+              href="#top"
+              className="left-rail__brand"
+              aria-label="SANROK Studio home"
+              onClick={(e) => {
+                e.preventDefault()
+                onSelectPage('home')
+              }}
             >
-              <X size={16} weight="regular" aria-hidden="true" />
-            </button>
-          ) : (
+              <ButterflyMark width={18} height={19} />
+            </a>
+
             <button
               type="button"
               className="icon-btn"
@@ -133,8 +122,8 @@ export function LeftSidebar({
             >
               <SidebarSimple size={15} weight="regular" aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <p className="left-rail__bio">
           <strong className="left-rail__wordmark">SANROK</strong> is a creative
@@ -142,14 +131,16 @@ export function LeftSidebar({
           focusing on beauty &amp; craft.
         </p>
 
-        <button
-          type="button"
-          className="work-inquiries-btn"
-          onClick={onOpenInquiries}
-        >
-          <span>Work inquiries</span>
-          <ArrowRight size={13} weight="regular" aria-hidden="true" />
-        </button>
+        <div className="left-rail__cta">
+          <button
+            type="button"
+            className="work-inquiries-btn"
+            onClick={onOpenInquiries}
+          >
+            <span>Work inquiries</span>
+            <ArrowRight size={13} weight="regular" aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="mini-toolbar" role="toolbar" aria-label="Tree controls">
           <button
@@ -218,40 +209,40 @@ export function LeftSidebar({
         <nav className="nav-tree" aria-label="Directory">
           {(!normalizedQuery ||
             TOP_NAV_ITEM.label.toLowerCase().includes(normalizedQuery)) && (
-            <button
-              type="button"
-              className={`nav-item nav-item--top${
-                activePageId === TOP_NAV_ITEM.id ? ' nav-item--active' : ''
-              }`}
-              aria-current={
-                activePageId === TOP_NAV_ITEM.id ? 'page' : undefined
-              }
-              onClick={() => onSelectPage(TOP_NAV_ITEM.id)}
-            >
-              <span className="nav-item__icon">
-                <StudioIcon name={TOP_NAV_ITEM.icon} size={14} />
-              </span>
-              <span>{TOP_NAV_ITEM.label}</span>
-            </button>
+            <div className="nav-top-item">
+              <button
+                type="button"
+                className={`nav-item nav-item--top${
+                  activePageId === TOP_NAV_ITEM.id ? ' nav-item--active' : ''
+                }`}
+                aria-current={
+                  activePageId === TOP_NAV_ITEM.id ? 'page' : undefined
+                }
+                onClick={() => onSelectPage(TOP_NAV_ITEM.id)}
+              >
+                <span className="nav-item__icon">
+                  <StudioIcon name={TOP_NAV_ITEM.icon} size={14} />
+                </span>
+                <span>{TOP_NAV_ITEM.label}</span>
+              </button>
+            </div>
           )}
 
-          {NAV_GROUPS.map((group) => {
-            const matchingItems = normalizedQuery
-              ? group.items.filter((item) =>
-                  item.label.toLowerCase().includes(normalizedQuery),
-                )
-              : group.items
-
-            if (normalizedQuery && matchingItems.length === 0) {
-              return null
-            }
-
+          {visibleGroups.map(({ group, matchingItems }, visibleGroupIndex) => {
             const isExpanded = normalizedQuery
               ? true
               : Boolean(expandedGroups[group.id])
 
             return (
-              <div key={group.id} className="nav-group">
+              <div
+                key={group.id}
+                className="nav-group"
+                style={
+                  {
+                    '--nav-group-index': visibleGroupIndex,
+                  } as CSSProperties
+                }
+              >
                 <button
                   type="button"
                   className="nav-group__toggle"
@@ -275,10 +266,18 @@ export function LeftSidebar({
                 >
                   <div className="nav-group__collapse-inner">
                     <div className="nav-group__children">
-                      {matchingItems.map((item) => {
+                      {matchingItems.map((item, itemIndex) => {
                         const isActive = activePageId === item.id
                         return (
-                          <div key={item.id} className="nav-branch">
+                          <div
+                            key={item.id}
+                            className="nav-branch"
+                            style={
+                              {
+                                '--nav-branch-index': Math.min(itemIndex, 5),
+                              } as CSSProperties
+                            }
+                          >
                             <button
                               type="button"
                               className={`nav-item${
@@ -335,35 +334,37 @@ export function LeftSidebar({
             </a>
           </div>
 
-          <button
-            id="theme-toggle"
-            type="button"
-            className="theme-toggle"
-            aria-label={
-              theme === 'light'
-                ? 'Switch to dark ink mode'
-                : 'Switch to light paper mode'
-            }
-            aria-pressed={theme === 'dark'}
-            onClick={onToggleTheme}
-          >
-            <span className="theme-toggle__icons" aria-hidden="true">
-              <Moon
-                size={15}
-                weight="regular"
-                className={`theme-toggle__icon theme-toggle__icon--moon${
-                  theme === 'light' ? ' theme-toggle__icon--visible' : ''
-                }`}
-              />
-              <Sun
-                size={15}
-                weight="regular"
-                className={`theme-toggle__icon theme-toggle__icon--sun${
-                  theme === 'dark' ? ' theme-toggle__icon--visible' : ''
-                }`}
-              />
-            </span>
-          </button>
+          {!isCompactViewport && (
+            <button
+              id="theme-toggle"
+              type="button"
+              className="theme-toggle"
+              aria-label={
+                theme === 'light'
+                  ? 'Switch to dark ink mode'
+                  : 'Switch to light paper mode'
+              }
+              aria-pressed={theme === 'dark'}
+              onClick={onToggleTheme}
+            >
+              <span className="theme-toggle__icons" aria-hidden="true">
+                <Moon
+                  size={15}
+                  weight="regular"
+                  className={`theme-toggle__icon theme-toggle__icon--moon${
+                    theme === 'light' ? ' theme-toggle__icon--visible' : ''
+                  }`}
+                />
+                <Sun
+                  size={15}
+                  weight="regular"
+                  className={`theme-toggle__icon theme-toggle__icon--sun${
+                    theme === 'dark' ? ' theme-toggle__icon--visible' : ''
+                  }`}
+                />
+              </span>
+            </button>
+          )}
         </footer>
       </div>
     </aside>
