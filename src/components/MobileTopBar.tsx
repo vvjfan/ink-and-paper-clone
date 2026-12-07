@@ -1,5 +1,5 @@
 import type { MouseEvent, RefObject } from 'react'
-import { Moon, SidebarSimple, Sun } from '@phosphor-icons/react'
+import { Moon, SidebarSimple, Sun, X } from '@phosphor-icons/react'
 import { ButterflyMark } from './ButterflyMark'
 import type { ThemeMode } from './LeftSidebar'
 
@@ -24,6 +24,9 @@ export function MobileTopBar({
 }: MobileTopBarProps) {
   const handleScrollToTop = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault()
+    if (isNavOpen) {
+      onToggleNav()
+    }
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
@@ -53,7 +56,22 @@ export function MobileTopBar({
           aria-controls="studio-sidebar"
           onClick={onToggleNav}
         >
-          <SidebarSimple size={18} weight="regular" aria-hidden="true" />
+          <span className="mobile-nav-toggle__icons" aria-hidden="true">
+            <SidebarSimple
+              size={18}
+              weight="regular"
+              className={`mobile-nav-toggle__icon mobile-nav-toggle__icon--menu${
+                !isNavOpen ? ' mobile-nav-toggle__icon--visible' : ''
+              }`}
+            />
+            <X
+              size={18}
+              weight="regular"
+              className={`mobile-nav-toggle__icon mobile-nav-toggle__icon--close${
+                isNavOpen ? ' mobile-nav-toggle__icon--visible' : ''
+              }`}
+            />
+          </span>
         </button>
 
         <a

@@ -224,8 +224,7 @@ export function App() {
           className={`mobile-nav-backdrop${
             isMobileNavOpen ? ' mobile-nav-backdrop--open' : ''
           }`}
-          aria-label="Close navigation"
-          aria-hidden={!isMobileNavOpen}
+          aria-hidden={true}
           tabIndex={-1}
           onClick={() => setMobileNavOpen(false)}
         />
@@ -255,7 +254,6 @@ export function App() {
         activePageId={activePageId}
         onSelectPage={handleSelectPage}
         onCollapseSidebar={() => setSidebarCollapsed(true)}
-        onCloseMobileNav={() => setMobileNavOpen(false)}
         onOpenInquiries={() =>
           openAssistantWithPrompt(
             'I would like to schedule a work inquiry call.',
